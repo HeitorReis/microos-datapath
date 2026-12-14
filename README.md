@@ -1,7 +1,8 @@
 # Datapath do microOS
 
-Site estático preparado para ser a raiz de um repositório próprio, sugerido como
-`microos-datapath`. Não depende de npm, bibliotecas remotas ou serviço de build.
+Site publicado em [heitorreis.github.io/microos-datapath](https://heitorreis.github.io/microos-datapath/),
+no repositório [HeitorReis/microos-datapath](https://github.com/HeitorReis/microos-datapath).
+Não depende de npm ou bibliotecas remotas. A origem do Pages é `main`, pasta raiz.
 
 Para consulta local, nesta pasta:
 
@@ -16,11 +17,10 @@ Para publicar, copiar **somente o conteúdo desta pasta** para um novo repositó
 GitHub. Em Settings > Pages, escolher Deploy from a branch, a branch principal
 e a pasta raiz `/`. Esse é o fluxo documentado pelo
 [GitHub](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
-A publicação externa e a URL ainda não são presumidas pelo relatório.
+A configuração corresponde ao site publicado em 14/12/2026.
 
-Depois de confirmar a URL publicada, registrar uma referência BibTeX com autor,
-título, ano, URL real e data de acesso e substituir o parágrafo correspondente
-do apêndice. Não citar um endereço previsto como se já estivesse disponível.
+A URL pública foi conferida em navegador em 14/12/2026 e consta como referência
+BibTeX no relatório, com autor, título e data de acesso.
 
 O desenho é uma abstração funcional do RTL consultado em 14/12/2026, sem
 simulação de instruções, medição de ciclos ou reprodução de todas as conexões.
