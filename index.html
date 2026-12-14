@@ -3,66 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Datapath funcional do microOS em C-minus: CPU FPGA, contexto, preempção, memória e comunicação SPI.">
-  <title>microOS · Datapath e execução</title>
+  <title>datapath microos Heitor Reis</title>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
 <body>
-<header>
-  <div class="limite">
-    <p class="selo">C-MINUS · FPGA · SISTEMAS OPERACIONAIS</p>
-    <h1>Uma CPU, vários processos.</h1>
-    <p class="abertura">O datapath do microOS e os mecanismos que permitem interromper,
-      preservar e retomar cada programa. As decisões de escalonamento são executadas em C-minus na FPGA.</p>
-    <nav aria-label="Navegação"><a href="#diagrama">Explorar o datapath</a><a href="#modulos">Conhecer os blocos</a><a href="#limites">Alcance da figura</a></nav>
-  </div>
-</header>
-<main class="limite">
-  <section id="diagrama" aria-labelledby="titulo-diagrama">
-    <div class="cabecalho"><div><p class="selo">VISÃO FUNCIONAL</p><h2 id="titulo-diagrama">Do PC à retomada.</h2></div><a href="datapath.svg" download>Baixar SVG ↗</a></div>
-    <p>Selecione um percurso para destacar seus blocos. Clique em um bloco para ler sua função.</p>
-    <div class="percursos" aria-label="Percurso destacado">
-      <button type="button" data-route="todos" aria-pressed="true">Visão completa</button>
-      <button type="button" data-route="dados" aria-pressed="false">Executar uma instrução</button>
-      <button type="button" data-route="contexto" aria-pressed="false">Voltar ao kernel</button>
-      <button type="button" data-route="carga" aria-pressed="false">Carregar uma imagem</button>
-    </div>
-    <p id="explicacao" class="explicacao" aria-live="polite">A CPU executa um programa por vez. Contextos e dados privados permitem a alternância entre processos.</p>
-    <div id="mapa" class="mapa"><img src="datapath.svg" alt="Datapath funcional: PC, instruções, controle, registradores, ULA, tradução, RAM, contexto e SPI."></div>
-    <p class="legenda">Palavras de 32 bits · PC em palavras · contexto de 35 palavras · quantum de 1000 fronteiras de instruções de usuário.</p>
-  </section>
-
-  <section id="modulos" aria-labelledby="titulo-modulos">
-    <p class="selo">IMPLEMENTAÇÃO</p><h2 id="titulo-modulos">O papel de cada bloco.</h2>
-    <div class="cartoes">
-      <article id="pc"><h3>PC</h3><p>Busca sequencial por PC+1, desvios e retomada do contexto. No perfil preemptivo a confirmação de fase acontece no domínio de 50 MHz.</p><code>modules/PC_main.v</code></article>
-      <article id="instrucao"><h3>Instruções</h3><p>ROM do kernel de 8192 palavras e cache compartilhado de 512, no PC 8192..8703. O cache guarda uma imagem por vez; dados de cada processo permanecem separados.</p><code>modules/InstructionMemory.v</code></article>
-      <article id="controle"><h3>Controle</h3><p>Decodifica a instrução, seleciona operandos e comanda memória, escrita e desvios. A condição da instrução qualifica seus efeitos.</p><code>modules/ControlUnit.v</code></article>
-      <article id="registradores"><h3>Registradores</h3><p>32 registradores de 32 bits e link dedicado. A captura de contexto também preserva PC e flags: 35 palavras no total.</p><code>modules/registerBank.v</code></article>
-      <article id="ula"><h3>ULA e divisão</h3><p>Produzem os resultados das operações. A divisão usa início e conclusão; o mecanismo de interrupção aguarda a operação terminar antes de salvar o contexto.</p><code>modules/alu.v · software_os_divider.v</code></article>
-      <article id="flags"><h3>Condições</h3><p>O resultado alimenta os indicadores usados na execução condicional. Salvar e restaurar flags evita que um processo herde o estado de comparações de outro.</p><code>modules/CPSR_module.v · FlagVerifier.v</code></article>
-      <article id="mapa-dados"><h3>Tradução</h3><p>Para dados de usuário, virtual 64..159 vira base + (virtual − 64). Cada posição física tem 96 palavras, sendo 64 para dados e 32 para pilha. Os limites são verificados.</p><code>integrated.v · software_os_extensions.v</code></article>
-      <article id="ram"><h3>RAM</h3><p>3072 palavras de 32 bits: dados do kernel, banco de contextos, dez posições de usuário e pilhas próprias para shell e kernel. Não há paginação ou swap.</p><code>modules/DataMemory.v</code></article>
-      <article id="retorno"><h3>Retorno de dados</h3><p>Seleciona a informação que volta aos registradores. O diagrama agrega os caminhos de RAM, ULA e extensões, sem desenhar cada multiplexador.</p><code>integrated.v · mux_write_in_reg.v</code></article>
-      <article id="extensoes"><h3>Contexto, trap e quantum</h3><p>O hardware salva estado e devolve o controle ao kernel por quantum, syscall ou falha. O C-minus consulta a causa, atualiza os estados e escolhe o próximo PID. O kernel não é preemptado.</p><code>modules/software_os_extensions.v</code></article>
-      <article id="spi"><h3>Transporte SPI</h3><p>Quadros de 64 bits, confirmação e CRC-8 transportam palavras. Acima do enlace, pedidos do kernel identificam operação, PID e token. O UNO atende E/S, blocos EEPROM e catálogo flash.</p><code>modules/software_os_spi.v · PreemptOS.v</code></article>
-    </div>
-  </section>
-
-  <section id="limites" class="nota" aria-labelledby="titulo-limites">
-    <p class="selo">COMO LER</p><h2 id="titulo-limites">Mecanismo no hardware. Política no software.</h2>
-    <p>Esta figura foi elaborada a partir do RTL local em 14 de dezembro de 2026. É uma abstração funcional:
-      omite multiplexadores, portas e sinais individuais. Linhas tracejadas agregam controle e contexto.
-      A execução não é simulada nesta página e os percursos são explicativos, sem animação de ciclos ou medição de desempenho.</p>
-    <p>O sistema admite dez usuários simultâneos e vinte imagens no catálogo. A shell opera arquivos de texto na EEPROM;
-      os executáveis ficam separados, na flash. O lote automático tem validação registrada em modelo/RTL e ainda aguarda ensaio físico.</p>
-    <p>Os caminhos acima pertencem a <code>processor/Processor_home_testing/</code>.
-      A origem e os hashes consultados estão no <a href="fontes.json">manifesto de fontes</a>.
-      O <a href="https://github.com/HeitorReis/cminus_compiler">repositório do projeto</a> contém o histórico;
-      o estado local pode diferir do último commit público.</p>
-  </section>
-</main>
-<footer class="limite"><p>Heitor Gabriel Barroso Reis · microOS · Material complementar ao relatório de Sistemas Operacionais.</p></footer>
+  <header>
+    <h1>datapath microos Heitor Reis</h1>
+    <nav aria-label="Controles do diagrama">
+      <button id="menos" type="button" title="Diminuir zoom" aria-label="Diminuir zoom">−</button>
+      <button id="mais" type="button" title="Aumentar zoom" aria-label="Aumentar zoom">+</button>
+      <button id="ajustar" type="button" title="Ajustar diagrama" aria-label="Ajustar diagrama">↺</button>
+      <button id="tela" type="button" title="Tela cheia" aria-label="Tela cheia">⛶</button>
+      <a href="datapath-completo.svg" download aria-label="Baixar SVG completo">SVG</a>
+      <a href="datapath-completo.pdf" download aria-label="Baixar PDF completo">PDF</a>
+    </nav>
+  </header>
+  <main id="viewport" tabindex="0" aria-label="Datapath completo. Use a roda para zoom, arraste para mover e clique em uma rede para destacar.">
+    <img src="datapath-completo.svg" alt="Datapath completo do microOS: CPU, memórias, multiplexadores, flags, divisor, controle, contexto, proteção e SPI.">
+  </main>
+  <p id="status" role="status" class="sr-only"></p>
 </body>
 </html>

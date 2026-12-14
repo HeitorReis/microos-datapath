@@ -1,4 +1,4 @@
-# Datapath do microOS
+# datapath microos Heitor Reis
 
 Site publicado em [heitorreis.github.io/microos-datapath](https://heitorreis.github.io/microos-datapath/),
 no repositório [HeitorReis/microos-datapath](https://github.com/HeitorReis/microos-datapath).
@@ -22,7 +22,14 @@ A configuração corresponde ao site publicado em 14/12/2026.
 A URL pública foi conferida em navegador em 14/12/2026 e consta como referência
 BibTeX no relatório, com autor, título e data de acesso.
 
-O desenho é uma abstração funcional do RTL consultado em 14/12/2026, sem
-simulação de instruções, medição de ciclos ou reprodução de todas as conexões.
-`fontes.json` registra os arquivos e hashes utilizados. O relatório mantém uma
-cópia vetorial do mesmo desenho para continuar autossuficiente.
+`datapath-completo.svg` e `datapath-completo.pdf` apresentam o caminho de dados
+detalhado. Zoom pela roda ou pelos botões; arraste para mover; clique numa rede
+para destacar suas ramificações. O título é o único texto fora do desenho.
+
+O desenho contém as seleções do PC e da memória de instruções, portas do banco
+de registradores, ULA, divisor, flags, RAM e arbitragem de contexto, controle,
+preempção, proteção, SPI e saída. `datapath-redes.json` preserva blocos,
+terminais, redes, larguras e rotas. `fontes.json` identifica o RTL consultado.
+
+O gerador editável fica em `gerar-datapath-completo.py`, na pasta do relatório
+no projeto principal. `datapath.svg` conserva a visão resumida anterior.
